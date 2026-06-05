@@ -42,7 +42,7 @@
 #include "utils/timestamp.h"
 #include "utils/varlena.h"
 
-PG_MODULE_MAGIC_EXT(.name = "pgaudit", .version = "18.0");
+PG_MODULE_MAGIC_EXT(.name = "pgaudit", .version = "19.0");
 
 void _PG_init(void);
 
@@ -363,7 +363,7 @@ stack_free(void *stackFree)
  * store it.
  */
 static AuditEventStackItem *
-stack_push()
+stack_push(void)
 {
     MemoryContext contextAudit;
     MemoryContext contextOld;
@@ -667,7 +667,8 @@ log_audit_event(AuditEventStackItem *stackItem)
                             pfree(commandStr);
                     }
 
-                /* Fall through */
+                /* fallthrough */
+                pg_fallthrough;
 
                 /* Classify role statements */
                 case T_GrantStmt:
@@ -835,7 +836,8 @@ log_audit_event(AuditEventStackItem *stackItem)
 
                 if (auditLogParameterMaxSize > 0 &&
                     typeIsVarLena &&
-                    VARSIZE_ANY_EXHDR(prm->value) > auditLogParameterMaxSize)
+                    VARSIZE_ANY_EXHDR(DatumGetPointer(prm->value)) >
+                        auditLogParameterMaxSize)
                 {
                     append_valid_csv(&paramStrResult,
                                      "<long param suppressed>");
